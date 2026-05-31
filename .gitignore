@@ -1,0 +1,13 @@
+# Local environment configurations
+.env
+
+# Databases and large caches
+grocery_database.db
+prices_cache.json
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db

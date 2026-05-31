@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroBudget Kerala - Smart Grocery Budget Planner</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <!-- Glowing background elements -->
+    <div class="glow-bg">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+        <div class="glow-sphere sphere-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+                <div class="logo-text">
+                    <h1>AgroBudget <span>Kerala</span></h1>
+                    <p>Youngsters' Smart Mandi-to-Retail Grocery Planner</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <!-- Retail Markup Slider -->
+                <div class="markup-control">
+                    <label for="markup-slider">Retail Markup: <span id="markup-val">35%</span></label>
+                    <input type="range" id="markup-slider" min="10" max="60" value="35" class="slider">
+                </div>
+                
+                <!-- Dark/Light Theme Toggle -->
+                <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI SUMMARY BAR -->
+        <section class="kpi-section">
+            <!-- Card 1: Total Budget -->
+            <div class="kpi-card glass-panel count-up" id="kpi-total-budget-card">
+                <div class="kpi-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div class="kpi-info">
+                    <h3>Total Budget</h3>
+                    <div class="kpi-value-container">
+                        <span class="currency">₹</span>
+                        <input type="number" id="budget-input" value="2000" min="100" max="50000" class="budget-editor" title="Click to edit budget">
+                        <i class="fa-solid fa-pen-to-square edit-indicator"></i>
+                    </div>
+                    <p class="kpi-desc">Weekly/Monthly limit</p>
+                </div>
+            </div>
+
+            <!-- Card 2: Remaining Budget -->
+            <div class="kpi-card glass-panel" id="kpi-remaining-card">
+                <div class="kpi-icon alert-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                <div class="kpi-info">
+                    <h3>Remaining Budget</h3>
+                    <div class="kpi-value"><span class="currency">₹</span><span id="remaining-budget">2000.00</span></div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="budget-progress-bar" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Trips Count -->
+            <div class="kpi-card glass-panel">
+                <div class="kpi-icon trip-icon"><i class="fa-solid fa-cart-flatbed-suitcase"></i></div>
+                <div class="kpi-info">
+                    <h3>Shopping Trips</h3>
+                    <div class="kpi-value" id="trips-count">0</div>
+                    <p class="kpi-desc">Successful checkouts</p>
+                </div>
+            </div>
+
+            <!-- Card 4: Spending Score -->
+            <div class="kpi-card glass-panel">
+                <div class="kpi-icon score-icon" id="score-icon-container"><i class="fa-solid fa-gauge-high"></i></div>
+                <div class="kpi-info">
+                    <h3>Spending Score</h3>
+                    <div class="score-badge badge-excellent" id="spending-score">Excellent</div>
+                    <p class="kpi-desc" id="spending-score-desc">Healthy budget ratio</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN TABS CONTAINER -->
+        <main class="main-content">
+            <!-- Navigation Tabs -->
+            <div class="tabs-navigation glass-panel">
+                <button class="tab-btn active" data-tab="tab-assistance">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Budget Assistant</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-dashboard">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Mandi Dashboard</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-cart" id="cart-tab-btn">
+                    <i class="fa-solid fa-shopping-basket"></i>
+                    <span>Shopping Cart</span>
+                    <span class="cart-badge hidden" id="cart-badge-count">0</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-tracker">
+                    <i class="fa-solid fa-pie-chart"></i>
+                    <span>Expense Tracker</span>
+                </button>
+            </div>
+
+            <!-- TAB CONTENT PANELS -->
+            <div class="tab-panels">
+                
+                <!-- TAB 1: BUDGET ASSISTANCE -->
+                <div class="tab-panel active" id="tab-assistance">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-circle-nodes"></i> Smart Budget Allocator</h2>
+                        <p>Select your location and budget. The algorithm will automatically build the heaviest, best-value basket of fresh produce in your district.</p>
+                    </div>
+
+                    <div class="assistance-controls glass-panel">
+                        <div class="form-group">
+                            <label for="assist-district"><i class="fa-solid fa-location-dot"></i> Select District</label>
+                            <select id="assist-district" class="custom-select">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="assist-budget"><i class="fa-solid fa-coins"></i> Allocation Budget (₹)</label>
+                            <input type="number" id="assist-budget" value="500" min="50" max="10000" class="custom-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="assist-preference"><i class="fa-solid fa-sliders"></i> Priority Heuristic</label>
+                            <select id="assist-preference" class="custom-select">
+                                <option value="max-quantity" selected>🌿 Max Quantity (Cheapest First - Best Value)</option>
+                                <option value="variety">🍎 Balanced Mix (Fruits & Vegetables)</option>
+                                <option value="vegetables">🥦 Vegetable Staples (Onions, Potatoes, Tomatoes)</option>
+                                <option value="fruits">🥭 Fruit Feast (High Nutrients)</option>
+                            </select>
+                        </div>
+                        <button id="generate-basket-btn" class="primary-btn pulse-btn">
+                            <i class="fa-solid fa-gears"></i> Generate Value Basket
+                        </button>
+                    </div>
+
+                    <!-- Recommended Basket Display Section -->
+                    <div class="basket-result-container hidden" id="basket-result-section">
+                        <div class="basket-summary-card glass-panel">
+                            <h3><i class="fa-solid fa-basket-shopping"></i> Recommended Shopping Basket</h3>
+                            <div class="basket-metrics">
+                                <div class="metric-item">
+                                    <span class="label">Est. Cost:</span>
+                                    <span class="val" id="basket-cost">₹0.00</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="label">Total Weight:</span>
+                                    <span class="val" id="basket-weight">0.00 kg</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="label">Total Items:</span>
+                                    <span class="val" id="basket-items-count">0</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="label">Remaining Assist:</span>
+                                    <span class="val" id="basket-leftover">₹0.00</span>
+                                </div>
+                            </div>
+                            <button id="add-basket-to-cart-btn" class="success-btn">
+                                <i class="fa-solid fa-cart-plus"></i> Add Entire Basket to Cart
+                            </button>
+                        </div>
+
+                        <div class="basket-grid" id="basket-items-grid">
+                            <!-- Populated dynamically with product cards -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: DASHBOARD & FINDER -->
+                <div class="tab-panel" id="tab-dashboard">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-store"></i> Kerala Mandi Price Finder</h2>
+                        <p>Explore today's wholesale rates and converted retail rates across Kerala districts.</p>
+                    </div>
+
+                    <!-- Mandi Finder Card Widget -->
+                    <div class="finder-widget glass-panel">
+                        <h3><i class="fa-solid fa-magnifying-glass-location"></i> Mandi Single-Price Checker</h3>
+                        <div class="finder-form">
+                            <div class="form-group">
+                                <label for="finder-district">District</label>
+                                <select id="finder-district" class="custom-select">
+                                    <option value="">-- Choose District --</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="finder-market">Mandi / Market</label>
+                                <select id="finder-market" class="custom-select" disabled>
+                                    <option value="">-- Select Market --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="finder-commodity">Commodity</label>
+                                <select id="finder-commodity" class="custom-select" disabled>
+                                    <option value="">-- Select Commodity --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Price Finder Display Receipt -->
+                        <div class="finder-result hidden" id="finder-result-receipt">
+                            <div class="receipt-card">
+                                <div class="receipt-header">
+                                    <h4>AGMARKNET DAILY REPORT</h4>
+                                    <p id="receipt-date">Date: 31/05/2026</p>
+                                </div>
+                                <div class="receipt-details">
+                                    <div class="receipt-row"><span>District:</span><strong id="r-district">Ernakulam</strong></div>
+                                    <div class="receipt-row"><span>Market:</span><strong id="r-market">Ernakulam Market</strong></div>
+                                    <div class="receipt-row"><span>Commodity:</span><strong id="r-commodity">Tomato</strong></div>
+                                    <div class="receipt-row"><span>Variety/Grade:</span><span id="r-variety-grade">Tomato / Grade A</span></div>
+                                    <hr>
+                                    <div class="receipt-row price-row"><span>Wholesale (Quintal):</span><strong id="r-wholesale">₹2,000.00</strong></div>
+                                    <div class="receipt-row price-row"><span>Wholesale (per kg):</span><strong id="r-wholesale-kg">₹20.00</strong></div>
+                                    <div class="receipt-row price-row highlighting"><span>Retail Price (per kg):</span><strong id="r-retail">₹27.00</strong></div>
+                                </div>
+                                <div class="receipt-footer">
+                                    <p>* Converted using standard retail markups</p>
+                                    <button class="add-to-cart-from-receipt-btn primary-btn" id="receipt-add-cart-btn">
+                                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Trend Forecaster Widget -->
+                    <div class="finder-widget glass-panel" style="margin-top: 24px;">
+                        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> 🔮 7-Day Price Trend Predictor (ML Model)</h3>
+                        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4;">
+                            Select a district and commodity to forecast the retail price trend for the next 7 days using our Time-Series Regression model.
+                        </p>
+                        <div class="finder-form">
+                            <div class="form-group">
+                                <label for="predict-district">District</label>
+                                <select id="predict-district" class="custom-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="predict-commodity">Commodity</label>
+                                <select id="predict-commodity" class="custom-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button id="run-prediction-btn" class="primary-btn">
+                                <i class="fa-solid fa-chart-line"></i> Predict Future Trend
+                            </button>
+                        </div>
+
+                        <!-- Prediction Chart and Summary -->
+                        <div class="prediction-display hidden" id="prediction-display-section" style="margin-top: 24px;">
+                            <div class="prediction-grid">
+                                <div class="canvas-container" style="height: 250px;">
+                                    <canvas id="predictionChart"></canvas>
+                                </div>
+                                <div class="prediction-analysis glass-panel">
+                                    <h4><i class="fa-solid fa-brain"></i> Forecast Insight</h4>
+                                    <div class="analysis-row">
+                                        <span>Direction:</span>
+                                        <span class="score-badge" id="p-direction-badge">Stable</span>
+                                    </div>
+                                    <div class="analysis-row">
+                                        <span>Est. Change:</span>
+                                        <strong id="p-change-val">0.0%</strong>
+                                    </div>
+                                    <hr>
+                                    <p id="p-summary-text">Generating analysis...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All Commodities Dashboard -->
+                    <div class="dashboard-commodities-section">
+                        <div class="section-title-bar">
+                            <h3><i class="fa-solid fa-tags"></i> All Market Rates</h3>
+                            <div class="filter-controls">
+                                <input type="text" id="dashboard-search" placeholder="Search commodity..." class="search-input">
+                                <select id="dashboard-filter-district" class="filter-select">
+                                    <option value="">All Districts</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Grid -->
+                        <div class="commodity-grid" id="dashboard-items-grid">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: SHOPPING LIST & CART -->
+                <div class="tab-panel" id="tab-cart">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-basket-shopping"></i> Smart Shopping Cart</h2>
+                        <p>Analyze, fine-tune quantities, and complete your purchase. Checkout updates your remaining budget and adds a trip.</p>
+                    </div>
+
+                    <div class="cart-container">
+                        <!-- Left: Cart Items -->
+                        <div class="cart-items-section glass-panel">
+                            <h3>Items in Basket</h3>
+                            <div class="cart-list" id="cart-items-list">
+                                <!-- Cart items will be loaded dynamically -->
+                                <div class="empty-cart-message">
+                                    <i class="fa-solid fa-cart-shopping"></i>
+                                    <p>Your shopping cart is currently empty.</p>
+                                    <p class="subtitle">Go to the **Budget Assistant** or **Mandi Dashboard** to add fresh items!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Cart Summary -->
+                        <div class="cart-summary-section glass-panel">
+                            <h3>Cart Summary</h3>
+                            <div class="summary-details">
+                                <div class="summary-row">
+                                    <span>Total Items:</span>
+                                    <span id="summary-total-items">0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Estimated Weight:</span>
+                                    <span id="summary-total-weight">0.00 kg</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Subtotal (Wholesale):</span>
+                                    <span id="summary-wholesale-total">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Estimated Markup (<span id="summary-markup-percent">35%</span>):</span>
+                                    <span id="summary-markup-amount">₹0.00</span>
+                                </div>
+                                <hr>
+                                <div class="summary-row total-row">
+                                    <span>Grand Retail Total:</span>
+                                    <span id="summary-retail-total">₹0.00</span>
+                                </div>
+                                <div class="summary-row budget-warning hidden" id="cart-budget-alert">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>Warning: Exceeds remaining budget!</span>
+                                </div>
+                            </div>
+
+                            <button id="checkout-cart-btn" class="checkout-btn success-btn" disabled>
+                                <i class="fa-solid fa-cash-register"></i> Complete Purchase & Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: EXPENSE TRACKER -->
+                <div class="tab-panel" id="tab-tracker">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> Analytics & Smart Savings</h2>
+                        <p>Visualize your budget spending and get AI-driven savings recommendations based on Kerala market prices.</p>
+                    </div>
+
+                    <div class="tracker-dashboard">
+                        <!-- Top Row: Charts -->
+                        <div class="charts-grid">
+                            <div class="chart-card glass-panel">
+                                <h3>Budget Utilization</h3>
+                                <div class="canvas-container">
+                                    <canvas id="budgetUtilChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card glass-panel">
+                                <h3>Category Spend (Fruits vs Vegetables)</h3>
+                                <div class="canvas-container">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card glass-panel full-width">
+                                <h3>Shopping Trip Spend History</h3>
+                                <div class="canvas-container">
+                                    <canvas id="tripHistoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom: Savings Suggestions -->
+                        <div class="suggestions-card glass-panel">
+                            <h3><i class="fa-solid fa-lightbulb"></i> Dynamic Smart Savings Tips</h3>
+                            <div class="suggestions-list" id="smart-savings-tips">
+                                <!-- Dynamic suggestions injected here -->
+                                <div class="suggestion-item">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <p>Your current purchases match typical essential budgets. No warnings generated.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- CHATBOT SECTION -->
+    <div class="chatbot-wrapper" id="chatbot-container">
+        <!-- Floating Launcher Bubble -->
+        <button class="chatbot-launcher pulse-glow" id="chat-launcher" aria-label="Open Cooking Guide Chatbot">
+            <i class="fa-solid fa-utensils"></i>
+            <span class="chat-notif hidden" id="chat-notif-badge">1</span>
+        </button>
+
+        <!-- Chat Panel Drawer -->
+        <div class="chat-drawer glass-panel hidden" id="chat-drawer">
+            <div class="chat-header">
+                <div class="chef-avatar">
+                    <i class="fa-solid fa-user-ninja"></i>
+                    <span class="status-dot online"></span>
+                </div>
+                <div class="chef-title">
+                    <h4>Chef Guide Kerala</h4>
+                    <p>Cooking Assistant • Online</p>
+                </div>
+                <button class="close-chat-btn" id="chat-close" aria-label="Close Chat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Chat History Log -->
+            <div class="chat-history" id="chat-history-log">
+                <div class="chat-message bot-msg">
+                    <div class="msg-bubble">
+                        👋 **Hello! I'm your local Kerala Cooking Guide.**
+                        
+                        I will assist you in preparing recipes from your purchased groceries. Purchase items from your cart and I will automatically pop open with custom recipes! 
+                        
+                        Alternatively, you can ask me how to cook classic Kerala dishes anytime. Try clicking one of the options below!
+                    </div>
+                    <span class="msg-time">Just now</span>
+                </div>
+            </div>
+
+            <!-- Quick Action Chips -->
+            <div class="quick-chips" id="quick-action-chips">
+                <button class="chip" data-query="Suggest recipes with my items">🍲 Suggest Recipes</button>
+                <button class="chip" data-query="How do I cook Avial?">🥕 How to make Avial?</button>
+                <button class="chip" data-query="How to cook Pazham Pori?">🍌 Pazham Pori Recipe</button>
+                <button class="chip" data-query="Suggest a quick healthy stir-fry">🥬 Quick Thoran</button>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-input-area">
+                <textarea id="chat-input-text" placeholder="Ask about recipes, ingredients..." rows="1"></textarea>
+                <button id="chat-send-btn" class="chat-send" aria-label="Send Message">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App JS -->
+    <script src="app.js"></script>
+</body>
+</html>
